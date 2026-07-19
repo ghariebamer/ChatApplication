@@ -1,0 +1,62 @@
+﻿@{
+    ViewData["Title"] = "Items";
+}
+
+<h2>Chat APP</h2>
+
+<form>
+    <div class="mb-3">
+        <input id="text" class="form-control" type="text" placeholder="Enter Message" />
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="sendMessage()">
+        Send Message
+    </button>
+</form>
+
+<hr />
+
+<ul id="ul">
+</ul>
+
+@section Scripts
+{
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/microsoft/signalr/dist/browser/signalr.js"></script>
+
+    <script>
+
+        var user = prompt("Enter your name");
+
+        var con = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        con.on("ReceiveMessage", function(u, m) {
+
+            $("#ul").append(`<li>${u} : ${m}</li>`);
+
+        });
+
+        con.start()
+            .then(function() {
+                console.log("Connected");
+            })
+            .catch(function(err) {
+                console.error(err.toString());
+            });
+
+        function sendMessage() {
+
+            var message = $("#text").val();
+
+            con.invoke("SendMessage", user, message)
+                .catch(function(err) {
+                    console.error(err.toString());
+                });
+
+            $("#text").val("");
+        }
+
+    </script>
+}
